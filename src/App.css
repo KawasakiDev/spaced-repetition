@@ -385,9 +385,25 @@
 
 .question-card-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
   padding: 12px 16px;
   border-top: 1px solid var(--border);
+}
+
+.question-card-actions .btn-secondary {
+  margin-right: auto;
+  align-self: flex-start;
+}
+
+.grade-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.grade-buttons button {
+  width: 100%;
 }
 
 .manager-start-date {
@@ -476,6 +492,16 @@
   color: var(--done);
 }
 
+.stage-badge--great {
+  background: var(--done-bg);
+  color: var(--done);
+}
+
+.stage-badge--struggled {
+  background: var(--overdue-bg);
+  color: var(--overdue);
+}
+
 .date-input {
   padding: 8px 10px;
   border-radius: 8px;
@@ -487,7 +513,9 @@
 
 .btn-primary,
 .btn-secondary,
-.btn-danger {
+.btn-danger,
+.btn-success,
+.btn-warning {
   padding: 8px 14px;
   border-radius: 8px;
   font-size: 13px;
@@ -510,6 +538,16 @@
 .btn-danger {
   background: var(--danger-bg);
   color: var(--danger);
+}
+
+.btn-success {
+  background: var(--done);
+  color: white;
+}
+
+.btn-warning {
+  background: var(--overdue-bg);
+  color: var(--overdue);
 }
 
 .markdown-body {

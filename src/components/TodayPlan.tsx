@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { Question } from '../types';
+import type { Question, StageGrade } from '../types';
 import type { useAssignments } from '../lib/storage';
 import { getTodayItems } from '../lib/schedule';
 import { formatJapanese, todayStr } from '../lib/date';
@@ -8,14 +8,19 @@ import { StageBadge } from './StageBadge';
 
 type Assignments = ReturnType<typeof useAssignments>;
 
+const PREVIOUS_GRADE_LABEL: Record<StageGrade, string> = {
+  great: '前回: ばっちり解けた',
+  struggled: '前回: 間違えたが解けた',
+};
+
 export function TodayPlan({
   questions,
   assignments,
-  setStageCompleted,
+  setStageResult,
 }: {
   questions: Question[];
   assignments: Assignments['assignments'];
-  setStageCompleted: Assignments['setStageCompleted'];
+  setStageResult: Assignments['setStageResult'];
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const items = useMemo(
@@ -46,7 +51,7 @@ export function TodayPlan({
             <section className="plan-section">
               <h2 className="plan-section-title">期限超過</h2>
               <ul className="question-list">
-                {overdue.map(({ question, stage }) => (
+                {overdue.map(({ question, stage, previousGrade }) => (
                   <li
                     key={question.id}
                     className={
@@ -57,13 +62,12 @@ export function TodayPlan({
                       question={question}
                       badgeLabel={stage.label}
                       badgeVariant="overdue"
+                      previousGrade={previousGrade}
                       isOpen={openId === question.id}
                       onToggle={() =>
                         setOpenId((id) => (id === question.id ? null : question.id))
                       }
-                      onComplete={() =>
-                        setStageCompleted(question.id, stage.stageIndex, true)
-                      }
+                      onGrade={(grade) => setStageResult(question.id, stage.stageIndex, grade)}
                     />
                   </li>
                 ))}
@@ -75,7 +79,7 @@ export function TodayPlan({
             <section className="plan-section">
               <h2 className="plan-section-title">本日分</h2>
               <ul className="question-list">
-                {dueToday.map(({ question, stage }) => (
+                {dueToday.map(({ question, stage, previousGrade }) => (
                   <li
                     key={question.id}
                     className={
@@ -86,13 +90,12 @@ export function TodayPlan({
                       question={question}
                       badgeLabel={stage.label}
                       badgeVariant="default"
+                      previousGrade={previousGrade}
                       isOpen={openId === question.id}
                       onToggle={() =>
                         setOpenId((id) => (id === question.id ? null : question.id))
                       }
-                      onComplete={() =>
-                        setStageCompleted(question.id, stage.stageIndex, true)
-                      }
+                      onGrade={(grade) => setStageResult(question.id, stage.stageIndex, grade)}
                     />
                   </li>
                 ))}
@@ -109,22 +112,30 @@ function QuestionRow({
   question,
   badgeLabel,
   badgeVariant,
+  previousGrade,
   isOpen,
   onToggle,
-  onComplete,
+  onGrade,
 }: {
   question: Question;
   badgeLabel: string;
   badgeVariant: 'default' | 'overdue';
+  previousGrade: StageGrade | undefined;
   isOpen: boolean;
   onToggle: () => void;
-  onComplete: () => void;
+  onGrade: (grade: StageGrade) => void;
 }) {
   return (
     <div className="question-card">
       <div className="question-card-header" onClick={onToggle}>
         <div className="question-card-title-row">
           <StageBadge label={badgeLabel} variant={badgeVariant} />
+          {previousGrade && (
+            <StageBadge
+              label={PREVIOUS_GRADE_LABEL[previousGrade]}
+              variant={previousGrade === 'great' ? 'great' : 'struggled'}
+            />
+          )}
           <span className="question-title">{question.title}</span>
         </div>
         <div className="tag-list">
@@ -147,16 +158,28 @@ function QuestionRow({
         <button type="button" className="btn-secondary" onClick={onToggle}>
           {isOpen ? '閉じる' : '内容を見る'}
         </button>
-        <button
-          type="button"
-          className="btn-primary"
-          onClick={(e) => {
-            e.stopPropagation();
-            onComplete();
-          }}
-        >
-          完了にする
-        </button>
+        <div className="grade-buttons">
+          <button
+            type="button"
+            className="btn-success"
+            onClick={(e) => {
+              e.stopPropagation();
+              onGrade('great');
+            }}
+          >
+            ばっちり解けた
+          </button>
+          <button
+            type="button"
+            className="btn-warning"
+            onClick={(e) => {
+              e.stopPropagation();
+              onGrade('struggled');
+            }}
+          >
+            間違えたが解けた
+          </button>
+        </div>
       </div>
     </div>
   );

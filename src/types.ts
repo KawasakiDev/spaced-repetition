@@ -6,9 +6,12 @@ export interface Question {
   content: string;
 }
 
+export type StageGrade = 'great' | 'struggled';
+
 export interface Assignment {
   startDate: string; // YYYY-MM-DD
-  completedStages: number[]; // indices into STAGES that have been checked off
+  // stageIndex -> grade given when that stage was completed
+  stageResults: Partial<Record<number, StageGrade>>;
 }
 
 export type AssignmentsMap = Record<string, Assignment>;

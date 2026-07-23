@@ -1,4 +1,4 @@
-import type { Assignment, AssignmentsMap, Question, Stage } from '../types';
+import type { Assignment, AssignmentsMap, Question, Stage, StageGrade } from '../types';
 import { addDays, daysFromToday } from './date';
 
 // Ebbinghaus-based review milestones. offsetDays is relative to the
@@ -27,14 +27,14 @@ export function stageOccurrences(assignment: Assignment): StageOccurrence[] {
       stageIndex,
       label: stage.label,
       date,
-      completed: assignment.completedStages.includes(stageIndex),
+      completed: assignment.stageResults[stageIndex] !== undefined,
       daysDiff: daysFromToday(date),
     };
   });
 }
 
 export function isMastered(assignment: Assignment): boolean {
-  return assignment.completedStages.includes(STAGES.length - 1);
+  return assignment.stageResults[STAGES.length - 1] !== undefined;
 }
 
 // The stage that should currently be worked on: the earliest
@@ -58,6 +58,7 @@ export function nextUpcomingStage(assignment: Assignment): StageOccurrence | nul
 export interface TodayItem {
   question: Question;
   stage: StageOccurrence;
+  previousGrade: StageGrade | undefined;
 }
 
 // Every assigned question whose next incomplete review is due today or
@@ -71,7 +72,10 @@ export function getTodayItems(
     const assignment = assignments[question.id];
     if (!assignment) continue;
     const stage = currentDueStage(assignment);
-    if (stage) items.push({ question, stage });
+    if (!stage) continue;
+    const previousGrade =
+      stage.stageIndex > 0 ? assignment.stageResults[stage.stageIndex - 1] : undefined;
+    items.push({ question, stage, previousGrade });
   }
   return items.sort((a, b) => a.stage.date.localeCompare(b.stage.date));
 }

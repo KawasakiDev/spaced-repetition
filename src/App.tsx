@@ -10,7 +10,7 @@ type Tab = 'today' | 'manage';
 function App() {
   const [tab, setTab] = useState<Tab>('today');
   const questions = loadQuestions();
-  const { assignments, assignStartDate, removeQuestion, setStageCompleted } = useAssignments();
+  const { assignments, assignStartDate, removeQuestion, setStageResult } = useAssignments();
 
   return (
     <div className="app">
@@ -37,7 +37,7 @@ function App() {
           <TodayPlan
             questions={questions}
             assignments={assignments}
-            setStageCompleted={setStageCompleted}
+            setStageResult={setStageResult}
           />
         ) : (
           <QuestionManager
