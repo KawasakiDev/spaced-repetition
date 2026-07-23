@@ -23,20 +23,17 @@ export function useAssignments() {
     writeStorage(assignments);
   }, [assignments]);
 
-  const startQuestion = useCallback((questionId: string, startDate: string) => {
-    setAssignments((prev) => ({
-      ...prev,
-      [questionId]: { startDate, completedStages: [] },
-    }));
-  }, []);
-
-  const rescheduleQuestion = useCallback((questionId: string, startDate: string) => {
+  // Bulk-assigns a start date to every question id given, preserving any
+  // completed stages already recorded (so re-picking a date for an
+  // in-progress question doesn't wipe its history).
+  const assignStartDate = useCallback((questionIds: string[], startDate: string) => {
     setAssignments((prev) => {
-      const existing = prev[questionId];
-      return {
-        ...prev,
-        [questionId]: { startDate, completedStages: existing?.completedStages ?? [] },
-      };
+      const next = { ...prev };
+      for (const id of questionIds) {
+        const existing = prev[id];
+        next[id] = { startDate, completedStages: existing?.completedStages ?? [] };
+      }
+      return next;
     });
   }, []);
 
@@ -67,8 +64,7 @@ export function useAssignments() {
 
   return {
     assignments,
-    startQuestion,
-    rescheduleQuestion,
+    assignStartDate,
     removeQuestion,
     setStageCompleted,
   };

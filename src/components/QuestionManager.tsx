@@ -14,19 +14,19 @@ const ALL_CATEGORIES = 'すべて';
 export function QuestionManager({
   questions,
   assignments,
-  startQuestion,
-  rescheduleQuestion,
+  assignStartDate,
   removeQuestion,
 }: {
   questions: Question[];
   assignments: Assignments['assignments'];
-  startQuestion: Assignments['startQuestion'];
-  rescheduleQuestion: Assignments['rescheduleQuestion'];
+  assignStartDate: Assignments['assignStartDate'];
   removeQuestion: Assignments['removeQuestion'];
 }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL_CATEGORIES);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkDate, setBulkDate] = useState(todayStr());
 
   const categories = useMemo(() => {
     const names = Array.from(new Set(questions.map((q) => q.category)));
@@ -57,217 +57,251 @@ export function QuestionManager({
       if (list) list.push(question);
       else map.set(question.category, [question]);
     }
-    return categories
-      .filter((c) => map.has(c))
-      .map((c) => [c, map.get(c)!] as const);
+    return categories.filter((c) => map.has(c)).map((c) => [c, map.get(c)!] as const);
   }, [filtered, categories]);
 
+  const toggleSelected = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleGroupSelected = (list: Question[]) => {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      const allSelected = list.every((q) => next.has(q.id));
+      for (const q of list) {
+        if (allSelected) next.delete(q.id);
+        else next.add(q.id);
+      }
+      return next;
+    });
+  };
+
+  const selectAllFiltered = () => setSelected(new Set(filtered.map((q) => q.id)));
+  const clearSelection = () => setSelected(new Set());
+
+  const applyBulkStart = () => {
+    if (selected.size === 0) return;
+    assignStartDate(Array.from(selected), bulkDate);
+    clearSelection();
+  };
+
   return (
-    <div className="page">
+    <div className="manager-page">
       <header className="page-header">
         <h1>問題管理</h1>
-        <p className="page-subtitle">{questions.length}問中 {filtered.length}問を表示</p>
+        <p className="page-subtitle">
+          {questions.length}問中 {filtered.length}問を表示
+        </p>
       </header>
 
-      <input
-        type="text"
-        className="search-input"
-        placeholder="タイトルやタグで検索"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <div className="manager-toolbar">
+        <input
+          type="text"
+          className="search-input"
+          placeholder="タイトルやタグで検索"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
 
-      <div className="category-chips">
-        <button
-          type="button"
-          className={
-            category === ALL_CATEGORIES ? 'category-chip category-chip--active' : 'category-chip'
-          }
-          onClick={() => setCategory(ALL_CATEGORIES)}
-        >
-          {ALL_CATEGORIES}
-        </button>
-        {categories.map((c) => (
+        <div className="category-chips">
           <button
-            key={c}
             type="button"
-            className={category === c ? 'category-chip category-chip--active' : 'category-chip'}
-            onClick={() => setCategory(c)}
+            className={
+              category === ALL_CATEGORIES
+                ? 'category-chip category-chip--active'
+                : 'category-chip'
+            }
+            onClick={() => setCategory(ALL_CATEGORIES)}
           >
-            {c}
+            {ALL_CATEGORIES}
           </button>
-        ))}
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={category === c ? 'category-chip category-chip--active' : 'category-chip'}
+              onClick={() => setCategory(c)}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {grouped.map(([cat, list]) => (
-        <section className="plan-section" key={cat}>
-          <h2 className="plan-section-title">
-            {cat} ({list.length})
-          </h2>
-          <ul className="question-list">
-            {list.map((question) => (
-              <li key={question.id}>
-                <ManagerRow
-                  question={question}
-                  assignment={assignments[question.id]}
-                  isOpen={openId === question.id}
-                  onToggle={() =>
-                    setOpenId((id) => (id === question.id ? null : question.id))
-                  }
-                  onStart={(date) => startQuestion(question.id, date)}
-                  onReschedule={(date) => rescheduleQuestion(question.id, date)}
-                  onRemove={() => removeQuestion(question.id)}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <div className="bulk-bar">
+        <label className="bulk-date-label">
+          開始日
+          <input
+            type="date"
+            className="date-input"
+            value={bulkDate}
+            onChange={(e) => setBulkDate(e.target.value)}
+          />
+        </label>
+        <button type="button" className="btn-secondary" onClick={selectAllFiltered}>
+          表示中を全選択
+        </button>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={clearSelection}
+          disabled={selected.size === 0}
+        >
+          選択解除
+        </button>
+        <span className="bulk-count">{selected.size}件選択中</span>
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={applyBulkStart}
+          disabled={selected.size === 0}
+        >
+          選択した問題をこの日から開始
+        </button>
+      </div>
 
-      {filtered.length === 0 && (
-        <div className="empty-state">
-          <p>該当する問題が見つかりません。</p>
-        </div>
-      )}
+      <div className="manager-table-wrap">
+        {grouped.map(([cat, list]) => (
+          <section className="manager-group" key={cat}>
+            <label className="manager-group-title">
+              <input
+                type="checkbox"
+                checked={list.every((q) => selected.has(q.id))}
+                onChange={() => toggleGroupSelected(list)}
+              />
+              <span>
+                {cat} ({list.length})
+              </span>
+            </label>
+            <div className="manager-table-card">
+              <table className="manager-table">
+                <tbody>
+                  {list.map((question) => (
+                    <QuestionRow
+                      key={question.id}
+                      question={question}
+                      assignment={assignments[question.id]}
+                      isOpen={openId === question.id}
+                      isSelected={selected.has(question.id)}
+                      onToggleOpen={() =>
+                        setOpenId((id) => (id === question.id ? null : question.id))
+                      }
+                      onToggleSelected={() => toggleSelected(question.id)}
+                      onRemove={() => removeQuestion(question.id)}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ))}
+
+        {filtered.length === 0 && (
+          <div className="empty-state">
+            <p>該当する問題が見つかりません。</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-function ManagerRow({
+function QuestionRow({
   question,
   assignment,
   isOpen,
-  onToggle,
-  onStart,
-  onReschedule,
+  isSelected,
+  onToggleOpen,
+  onToggleSelected,
   onRemove,
 }: {
   question: Question;
   assignment: Assignments['assignments'][string] | undefined;
   isOpen: boolean;
-  onToggle: () => void;
-  onStart: (date: string) => void;
-  onReschedule: (date: string) => void;
+  isSelected: boolean;
+  onToggleOpen: () => void;
+  onToggleSelected: () => void;
   onRemove: () => void;
 }) {
-  const [pendingDate, setPendingDate] = useState(assignment?.startDate ?? todayStr());
-  const [editingDate, setEditingDate] = useState(false);
-
   const mastered = assignment ? isMastered(assignment) : false;
   const occurrences = assignment ? stageOccurrences(assignment) : null;
 
   return (
-    <div className="question-card">
-      <div className="question-card-header" onClick={onToggle}>
-        <div className="question-card-title-row">
-          {mastered && <StageBadge label="習得済み" variant="done" />}
-          {!assignment && <StageBadge label="未開始" variant="overdue" />}
+    <>
+      <tr className="q-row">
+        <td className="q-cell q-cell--check">
+          <input type="checkbox" checked={isSelected} onChange={onToggleSelected} />
+        </td>
+        <td className="q-cell q-cell--status">
+          {mastered ? (
+            <StageBadge label="習得済み" variant="done" />
+          ) : !assignment ? (
+            <StageBadge label="未開始" variant="overdue" />
+          ) : null}
+        </td>
+        <td className="q-cell q-cell--title" onClick={onToggleOpen}>
           <span className="question-title">{question.title}</span>
-        </div>
-        <div className="tag-list">
-          <span className="category-pill">{question.category}</span>
-          {question.tags.map((tag) => (
-            <span key={tag} className="tag">
-              {tag}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {isOpen && (
-        <div className="question-card-body">
-          <MarkdownView content={question.content} />
-        </div>
-      )}
-
-      <div className="manager-schedule">
-        {assignment && occurrences && (
-          <div className="stage-timeline">
-            {occurrences.map((occ) => (
-              <div
-                key={occ.stageIndex}
-                className={
-                  'stage-timeline-item' +
-                  (occ.completed
-                    ? ' stage-timeline-item--done'
-                    : occ.daysDiff < 0
-                      ? ' stage-timeline-item--overdue'
-                      : occ.daysDiff === 0
-                        ? ' stage-timeline-item--today'
-                        : '')
-                }
-                title={formatJapanese(occ.date)}
-              >
-                <span className="stage-timeline-label">{occ.label}</span>
-                <span className="stage-timeline-date">
-                  {occ.date.slice(5).replace('-', '/')}
-                </span>
-              </div>
+          <div className="tag-list">
+            {question.tags.map((tag) => (
+              <span key={tag} className="tag">
+                {tag}
+              </span>
             ))}
           </div>
-        )}
-
-        <div className="manager-actions">
-          {!assignment ? (
-            <>
-              <input
-                type="date"
-                className="date-input"
-                value={pendingDate}
-                onChange={(e) => setPendingDate(e.target.value)}
-              />
-              <button type="button" className="btn-primary" onClick={() => onStart(pendingDate)}>
-                この日から開始
-              </button>
-            </>
-          ) : editingDate ? (
-            <>
-              <input
-                type="date"
-                className="date-input"
-                value={pendingDate}
-                onChange={(e) => setPendingDate(e.target.value)}
-              />
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => {
-                  onReschedule(pendingDate);
-                  setEditingDate(false);
-                }}
-              >
-                更新
-              </button>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => setEditingDate(false)}
-              >
-                キャンセル
-              </button>
-            </>
-          ) : (
-            <>
-              <span className="manager-start-date">
-                開始日: {formatJapanese(assignment.startDate)}
-              </span>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => {
-                  setPendingDate(assignment.startDate);
-                  setEditingDate(true);
-                }}
-              >
-                開始日を変更
-              </button>
-              <button type="button" className="btn-danger" onClick={onRemove}>
-                リセット
-              </button>
-            </>
+        </td>
+        <td className="q-cell q-cell--timeline">
+          {assignment && occurrences && (
+            <div className="stage-timeline">
+              {occurrences.map((occ) => (
+                <div
+                  key={occ.stageIndex}
+                  className={
+                    'stage-timeline-item' +
+                    (occ.completed
+                      ? ' stage-timeline-item--done'
+                      : occ.daysDiff < 0
+                        ? ' stage-timeline-item--overdue'
+                        : occ.daysDiff === 0
+                          ? ' stage-timeline-item--today'
+                          : '')
+                  }
+                  title={formatJapanese(occ.date)}
+                >
+                  <span className="stage-timeline-label">{occ.label}</span>
+                  <span className="stage-timeline-date">
+                    {occ.date.slice(5).replace('-', '/')}
+                  </span>
+                </div>
+              ))}
+            </div>
           )}
-        </div>
-      </div>
-    </div>
+        </td>
+        <td className="q-cell q-cell--date">
+          {assignment && (
+            <span className="manager-start-date">{formatJapanese(assignment.startDate)}</span>
+          )}
+        </td>
+        <td className="q-cell q-cell--actions">
+          {assignment && (
+            <button type="button" className="btn-danger" onClick={onRemove}>
+              リセット
+            </button>
+          )}
+        </td>
+      </tr>
+
+      {isOpen && (
+        <tr className="q-row-expand">
+          <td className="q-cell q-cell--expand" colSpan={6}>
+            <MarkdownView content={question.content} />
+          </td>
+        </tr>
+      )}
+    </>
   );
 }

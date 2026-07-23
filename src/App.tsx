@@ -10,22 +10,22 @@ type Tab = 'today' | 'manage';
 function App() {
   const [tab, setTab] = useState<Tab>('today');
   const questions = loadQuestions();
-  const { assignments, startQuestion, rescheduleQuestion, removeQuestion, setStageCompleted } =
-    useAssignments();
+  const { assignments, assignStartDate, removeQuestion, setStageCompleted } = useAssignments();
 
   return (
     <div className="app">
-      <nav className="tab-nav">
+      <nav className="sidebar">
+        <div className="sidebar-title">暗記トレーナー</div>
         <button
           type="button"
-          className={tab === 'today' ? 'tab-button tab-button--active' : 'tab-button'}
+          className={tab === 'today' ? 'nav-button nav-button--active' : 'nav-button'}
           onClick={() => setTab('today')}
         >
           今日の学習
         </button>
         <button
           type="button"
-          className={tab === 'manage' ? 'tab-button tab-button--active' : 'tab-button'}
+          className={tab === 'manage' ? 'nav-button nav-button--active' : 'nav-button'}
           onClick={() => setTab('manage')}
         >
           問題管理
@@ -43,8 +43,7 @@ function App() {
           <QuestionManager
             questions={questions}
             assignments={assignments}
-            startQuestion={startQuestion}
-            rescheduleQuestion={rescheduleQuestion}
+            assignStartDate={assignStartDate}
             removeQuestion={removeQuestion}
           />
         )}
