@@ -47,7 +47,12 @@ export function TodayPlan({
               <h2 className="plan-section-title">期限超過</h2>
               <ul className="question-list">
                 {overdue.map(({ question, stage }) => (
-                  <li key={question.id}>
+                  <li
+                    key={question.id}
+                    className={
+                      openId === question.id ? 'question-list-item question-list-item--expanded' : 'question-list-item'
+                    }
+                  >
                     <QuestionRow
                       question={question}
                       badgeLabel={stage.label}
@@ -71,7 +76,12 @@ export function TodayPlan({
               <h2 className="plan-section-title">本日分</h2>
               <ul className="question-list">
                 {dueToday.map(({ question, stage }) => (
-                  <li key={question.id}>
+                  <li
+                    key={question.id}
+                    className={
+                      openId === question.id ? 'question-list-item question-list-item--expanded' : 'question-list-item'
+                    }
+                  >
                     <QuestionRow
                       question={question}
                       badgeLabel={stage.label}
@@ -128,7 +138,7 @@ function QuestionRow({
       </div>
 
       {isOpen && (
-        <div className="question-card-body">
+        <div className="question-card-body question-card-body--large">
           <MarkdownView content={question.content} />
         </div>
       )}
