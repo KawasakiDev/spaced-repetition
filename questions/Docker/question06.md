@@ -6,3 +6,15 @@
   3. `docker build -t my-pytorch-env .` でイメージをビルドする。
 - **確認方法:**
   - `docker run -it --name my-pytorch-container my-pytorch-env` を実行し、ターミナルに直接 `>>>`（Pythonの対話プロンプト）が表示されるか確認する。
+
+## 解答
+
+```dockerfile
+FROM pytorch/pytorch:2.1.2-cuda11.8-cudnn8-runtime
+CMD ["python"]
+```
+
+```bash
+docker build -t my-pytorch-env .
+docker run -it --name my-pytorch-container my-pytorch-env
+```

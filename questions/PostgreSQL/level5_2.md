@@ -16,3 +16,21 @@
 ## 確認observation
 
 - 本番運用ではバックアップの定期取得だけでなく、「リストアが実際にできるか」の確認（リストア訓練）も重要であることを意識すること
+
+## 解答
+
+```bash
+pg_dump -U postgres -d practice_db -f practice_db_backup.sql
+
+createdb -U postgres practice_db_restored
+
+psql -U postgres -d practice_db_restored -f practice_db_backup.sql
+```
+
+```sql
+CREATE ROLE reader_role WITH LOGIN PASSWORD 'password123';
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO reader_role;
+
+CREATE ROLE writer_role WITH LOGIN PASSWORD 'password123';
+GRANT INSERT, UPDATE ON orders, stock TO writer_role;
+```

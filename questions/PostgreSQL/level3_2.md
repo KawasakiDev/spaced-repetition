@@ -14,3 +14,23 @@ DCL（CREATE ROLE, GRANT, グループロールへの所属）
 ## 確認observation
 
 - グループロールに権限をまとめておくと、メンバーの追加・削除だけで権限管理ができ、実務でも管理コストが下がることを理解すること
+
+## 解答
+
+```sql
+CREATE ROLE app_writers;
+
+GRANT INSERT, UPDATE, DELETE ON orders TO app_writers;
+
+CREATE ROLE user1 WITH LOGIN PASSWORD 'password123';
+
+GRANT app_writers TO user1;
+```
+
+```bash
+psql -U user1 -d practice_db
+```
+
+```sql
+INSERT INTO orders (customer_id, status, amount) VALUES (1, 'pending', 1000);
+```

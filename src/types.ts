@@ -4,6 +4,7 @@ export interface Question {
   category: string;
   tags: string[];
   content: string;
+  answer: string | null;
 }
 
 export type StageGrade = 'great' | 'struggled';

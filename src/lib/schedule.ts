@@ -79,3 +79,29 @@ export function getTodayItems(
   }
   return items.sort((a, b) => a.stage.date.localeCompare(b.stage.date));
 }
+
+export interface DateItem {
+  question: Question;
+  stage: StageOccurrence;
+}
+
+// Groups every not-yet-completed review occurrence by the date it's
+// scheduled on, regardless of whether that date is in the past, today, or
+// upcoming. Used to power calendar-style views of the review workload.
+export function getItemsByDate(
+  questions: Question[],
+  assignments: AssignmentsMap,
+): Map<string, DateItem[]> {
+  const map = new Map<string, DateItem[]>();
+  for (const question of questions) {
+    const assignment = assignments[question.id];
+    if (!assignment) continue;
+    for (const stage of stageOccurrences(assignment)) {
+      if (stage.completed) continue;
+      const list = map.get(stage.date);
+      if (list) list.push({ question, stage });
+      else map.set(stage.date, [{ question, stage }]);
+    }
+  }
+  return map;
+}

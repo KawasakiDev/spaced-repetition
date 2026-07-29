@@ -6,3 +6,14 @@
   3. コンテナAからコンテナBに対して、IPではなくコンテナ名で `ping` や `curl` を実行する。
 - **確認方法:**
   - `docker exec -it container-a ping container-b` が成功し、名前解決が行われていることを確認する。
+
+## 解答
+
+```bash
+docker network create my-net
+
+docker run -d --name container-a --network my-net alpine sleep 3600
+docker run -d --name container-b --network my-net alpine sleep 3600
+
+docker exec -it container-a ping -c 3 container-b
+```

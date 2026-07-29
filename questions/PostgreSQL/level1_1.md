@@ -26,3 +26,21 @@ ECサイトを想定し、`customers`テーブルを作成せよ。カラムは�
 
 - `created_at`が自動でセットされていることを確認すること
 - `id`が自動で連番になっていることを確認すること
+
+## 解答
+
+```sql
+CREATE TABLE customers (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT now()
+);
+
+INSERT INTO customers (name, email) VALUES
+    ('田中太郎', 'tanaka@example.com'),
+    ('佐藤花子', 'sato@example.com'),
+    ('鈴木一郎', 'suzuki@example.com');
+
+SELECT * FROM customers;
+```

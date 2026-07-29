@@ -12,3 +12,32 @@ DDL（CREATE TABLE, 自己参照の外部キー）／DML（INSERT）／再帰CTE
 ## 確認observation
 
 - 再帰CTEの「初期条件（アンカー部分）」と「再帰条件」がそれぞれどの役割を持っているか説明できるようにしておくこと
+
+## 解答
+
+```sql
+CREATE TABLE employees (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    manager_id INTEGER REFERENCES employees(id)
+);
+
+INSERT INTO employees (name, manager_id) VALUES ('社長', NULL);
+INSERT INTO employees (name, manager_id) VALUES ('部長A', 1);
+INSERT INTO employees (name, manager_id) VALUES ('課長A-1', 2);
+INSERT INTO employees (name, manager_id) VALUES ('メンバーA-1-1', 3);
+INSERT INTO employees (name, manager_id) VALUES ('メンバーA-1-2', 3);
+
+WITH RECURSIVE subordinates AS (
+    SELECT id, name, manager_id
+    FROM employees
+    WHERE id = 2
+
+    UNION ALL
+
+    SELECT e.id, e.name, e.manager_id
+    FROM employees e
+    JOIN subordinates s ON e.manager_id = s.id
+)
+SELECT * FROM subordinates;
+```

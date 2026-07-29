@@ -17,3 +17,26 @@ DDL（CREATE TABLE）／DML（UPDATE）／TCL（BEGIN, COMMIT）
 ## 確認observation
 
 - 2つのUPDATEが「両方成功する」か「両方失敗する」かの一貫性を保つのがトランザクションの目的であることを意識すること
+
+## 解答
+
+```sql
+CREATE TABLE stock (
+    product_id INTEGER REFERENCES products(id),
+    quantity INTEGER NOT NULL CHECK (quantity >= 0)
+);
+
+INSERT INTO stock (product_id, quantity)
+SELECT id, 100 FROM products;
+
+BEGIN;
+
+UPDATE orders SET status = 'cancelled' WHERE id = 1;
+
+UPDATE stock SET quantity = quantity + 2 WHERE product_id = 1;
+
+SELECT * FROM orders WHERE id = 1;
+SELECT * FROM stock WHERE product_id = 1;
+
+COMMIT;
+```

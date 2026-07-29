@@ -23,6 +23,7 @@ export function TodayPlan({
   setStageResult: Assignments['setStageResult'];
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [openAnswerId, setOpenAnswerId] = useState<string | null>(null);
   const items = useMemo(
     () => getTodayItems(questions, assignments),
     [questions, assignments],
@@ -67,6 +68,10 @@ export function TodayPlan({
                       onToggle={() =>
                         setOpenId((id) => (id === question.id ? null : question.id))
                       }
+                      isAnswerOpen={openAnswerId === question.id}
+                      onToggleAnswer={() =>
+                        setOpenAnswerId((id) => (id === question.id ? null : question.id))
+                      }
                       onGrade={(grade) => setStageResult(question.id, stage.stageIndex, grade)}
                     />
                   </li>
@@ -95,6 +100,10 @@ export function TodayPlan({
                       onToggle={() =>
                         setOpenId((id) => (id === question.id ? null : question.id))
                       }
+                      isAnswerOpen={openAnswerId === question.id}
+                      onToggleAnswer={() =>
+                        setOpenAnswerId((id) => (id === question.id ? null : question.id))
+                      }
                       onGrade={(grade) => setStageResult(question.id, stage.stageIndex, grade)}
                     />
                   </li>
@@ -115,6 +124,8 @@ function QuestionRow({
   previousGrade,
   isOpen,
   onToggle,
+  isAnswerOpen,
+  onToggleAnswer,
   onGrade,
 }: {
   question: Question;
@@ -123,6 +134,8 @@ function QuestionRow({
   previousGrade: StageGrade | undefined;
   isOpen: boolean;
   onToggle: () => void;
+  isAnswerOpen: boolean;
+  onToggleAnswer: () => void;
   onGrade: (grade: StageGrade) => void;
 }) {
   return (
@@ -154,10 +167,24 @@ function QuestionRow({
         </div>
       )}
 
+      {isAnswerOpen && question.answer && (
+        <div className="question-card-body question-card-body--large question-card-body--answer">
+          <div className="answer-label">解答</div>
+          <MarkdownView content={question.answer} />
+        </div>
+      )}
+
       <div className="question-card-actions">
-        <button type="button" className="btn-secondary" onClick={onToggle}>
-          {isOpen ? '閉じる' : '内容を見る'}
-        </button>
+        <div className="content-toggle-buttons">
+          <button type="button" className="btn-secondary" onClick={onToggle}>
+            {isOpen ? '閉じる' : '内容を見る'}
+          </button>
+          {question.answer && (
+            <button type="button" className="btn-secondary" onClick={onToggleAnswer}>
+              {isAnswerOpen ? '解答を閉じる' : '解答を見る'}
+            </button>
+          )}
+        </div>
         <div className="grade-buttons">
           <button
             type="button"

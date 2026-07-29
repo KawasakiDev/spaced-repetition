@@ -13,3 +13,22 @@ DCL（CREATE ROLE, GRANT）／DML（SELECT, INSERT）
 ## 確認observation
 
 - PostgreSQLでは、テーブル作成後にデフォルトで他ユーザーに権限が付与されるわけではない点を意識すること（明示的な`GRANT`が必要）
+
+## 解答
+
+```sql
+CREATE ROLE read_only_user WITH LOGIN PASSWORD 'password123';
+
+GRANT SELECT ON customers, orders TO read_only_user;
+```
+
+```bash
+psql -U read_only_user -d practice_db
+```
+
+```sql
+SELECT * FROM customers;
+
+-- 権限不足でエラーになることを確認
+INSERT INTO customers (name, email) VALUES ('test', 'test@example.com');
+```

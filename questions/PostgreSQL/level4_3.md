@@ -24,3 +24,45 @@ DDL（CREATE INDEX）／EXPLAIN ANALYZE／TCL（トランザクション分離�
 ## 確認observation
 
 - `EXPLAIN`と`EXPLAIN ANALYZE`の違い（実際に実行するかどうか）を理解しておくこと
+
+## 解答
+
+```sql
+-- パート1: インデックスと実行計画
+INSERT INTO orders (customer_id, status, amount)
+SELECT
+    (random() * 2 + 1)::int,
+    'pending',
+    (random() * 10000)::numeric(10, 2)
+FROM generate_series(1, 10000);
+
+EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 2;
+
+CREATE INDEX idx_orders_customer_id ON orders (customer_id);
+
+EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 2;
+```
+
+```sql
+-- パート2: トランザクション分離レベル(セッションA)
+BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SELECT price FROM products WHERE id = 1;
+-- (セッションBのCOMMIT後に再実行)
+SELECT price FROM products WHERE id = 1;
+COMMIT;
+```
+
+```sql
+-- セッションB
+UPDATE products SET price = price + 100 WHERE id = 1;
+COMMIT;
+```
+
+```sql
+-- セッションAをREPEATABLE READで再実行
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+SELECT price FROM products WHERE id = 1;
+-- (セッションBの更新・COMMIT後に再実行しても値は変わらない)
+SELECT price FROM products WHERE id = 1;
+COMMIT;
+```

@@ -14,3 +14,18 @@ DDL（ALTER TABLE）／DML（UPDATE, INSERT）
 ## 確認observation
 
 - `\d customers`（psqlのメタコマンド）でテーブル構造を確認し、`phone_number`カラムが追加されていることを確認すること
+
+## 解答
+
+```sql
+ALTER TABLE customers ADD COLUMN phone_number VARCHAR(20);
+
+UPDATE customers SET phone_number = '090-1111-1111' WHERE id = 1;
+UPDATE customers SET phone_number = '090-2222-2222' WHERE id = 2;
+UPDATE customers SET phone_number = '090-3333-3333' WHERE id = 3;
+
+\d customers
+
+-- 一意制約違反(エラーになることを確認)
+INSERT INTO customers (name, email) VALUES ('重複太郎', 'tanaka@example.com');
+```

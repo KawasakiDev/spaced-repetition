@@ -19,3 +19,22 @@ TCL（BEGIN, SAVEPOINT, ROLLBACK TO, COMMIT）／DML（INSERT）
 ## 確認observation
 
 - `SAVEPOINT`は、トランザクション全体を取り消さずに一部だけ取り消したい場合に有効であることを理解すること
+
+## 解答
+
+```sql
+BEGIN;
+
+INSERT INTO customers (name, email) VALUES ('山田次郎', 'yamada@example.com');
+
+SAVEPOINT sp1;
+
+INSERT INTO customers (name, email) VALUES ('高橋三郎', 'takahashi@example.com');
+INSERT INTO customers (name, email) VALUES ('伊藤四郎', 'ito@example.com');
+
+ROLLBACK TO sp1;
+
+COMMIT;
+
+SELECT * FROM customers;
+```

@@ -13,3 +13,29 @@ DDL（CREATE TABLE, DROP TABLE）／DML（INSERT, DELETE, SELECT）
 ## 確認observation
 
 - `DROP TABLE`後に`temp_logs`を`SELECT`しようとするとエラーになることを確認すること
+
+## 解答
+
+```sql
+CREATE TABLE temp_logs (
+    id SERIAL PRIMARY KEY,
+    message TEXT
+);
+
+INSERT INTO temp_logs (message) VALUES ('log1'), ('log2'), ('log3');
+
+DROP TABLE temp_logs;
+
+-- DROP後にSELECTするとエラーになることを確認
+SELECT * FROM temp_logs;
+
+INSERT INTO orders (customer_id, status, amount) VALUES
+    (1, 'cancelled', 1000),
+    (1, 'cancelled', 2000);
+
+SELECT COUNT(*) FROM orders;
+
+DELETE FROM orders WHERE status = 'cancelled';
+
+SELECT COUNT(*) FROM orders;
+```

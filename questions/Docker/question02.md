@@ -7,3 +7,16 @@
 - **確認方法:**
   - `docker ps` で `alpine` コンテナが `Up` 状態であることを確認する。
   - `docker exec -it <コンテナ名> ps aux` で `sleep` プロセスが動いていることを確認する。
+
+## 解答
+
+```bash
+docker run -it --name ubuntu-tmp ubuntu bash
+touch /tmp/test.txt
+exit
+
+docker run -d --name alpine-sleep alpine sleep 300
+
+docker ps
+docker exec -it alpine-sleep ps aux
+```

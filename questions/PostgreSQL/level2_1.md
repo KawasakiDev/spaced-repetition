@@ -16,3 +16,29 @@ TCL（BEGIN, COMMIT, ROLLBACK）／DML（INSERT）
 ## 確認observation
 
 - `ROLLBACK`した場合、`customers`に自動採番された`id`が「歯抜け」になることがある点にも触れておくとよい（`SERIAL`のシーケンスはロールバックされない仕様のため）
+
+## 解答
+
+```sql
+BEGIN;
+
+INSERT INTO customers (name, email) VALUES ('新規太郎', 'shinki@example.com');
+
+INSERT INTO orders (customer_id, status, amount)
+VALUES (currval('customers_id_seq'), 'pending', 5000);
+
+ROLLBACK;
+
+-- どちらにも反映されていないことを確認
+SELECT * FROM customers WHERE email = 'shinki@example.com';
+
+-- 同じ処理を再度行いCOMMIT
+BEGIN;
+
+INSERT INTO customers (name, email) VALUES ('新規太郎', 'shinki@example.com');
+
+INSERT INTO orders (customer_id, status, amount)
+VALUES (currval('customers_id_seq'), 'pending', 5000);
+
+COMMIT;
+```
