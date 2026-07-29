@@ -15,3 +15,18 @@ DDL（CREATE VIEW）／ウィンドウ関数（SUM() OVER, RANK()）
 ## 確認observation
 
 - ウィンドウ関数の`PARTITION BY`と`ORDER BY`の役割の違いを意識すること
+
+## 解答
+
+```sql
+CREATE VIEW customer_order_ranking AS
+SELECT
+    customer_id,
+    id AS order_id,
+    amount,
+    SUM(amount) OVER (PARTITION BY customer_id ORDER BY id) AS running_total,
+    RANK() OVER (PARTITION BY customer_id ORDER BY amount DESC) AS amount_rank
+FROM orders;
+
+SELECT * FROM customer_order_ranking;
+```

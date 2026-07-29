@@ -23,6 +23,16 @@ function titleFromContent(content: string, fallback: string): string {
   return heading ? heading[1].trim() : fallback;
 }
 
+const ANSWER_HEADING = /^##\s*解答\s*$/m;
+
+function splitAnswer(content: string): { problem: string; answer: string | null } {
+  const match = ANSWER_HEADING.exec(content);
+  if (!match) return { problem: content, answer: null };
+  const problem = content.slice(0, match.index).trimEnd();
+  const answer = content.slice(match.index + match[0].length).trim();
+  return { problem, answer: answer || null };
+}
+
 let cache: Question[] | null = null;
 
 export function loadQuestions(): Question[] {
@@ -46,8 +56,9 @@ export function loadQuestions(): Question[] {
         : typeof data.tags === 'string' && data.tags
           ? [data.tags]
           : [];
+      const { problem, answer } = splitAnswer(content);
 
-      return { id, title, category, tags, content } satisfies Question;
+      return { id, title, category, tags, content: problem, answer } satisfies Question;
     })
     .sort((a, b) => a.title.localeCompare(b.title, 'ja'));
 

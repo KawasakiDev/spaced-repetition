@@ -6,3 +6,9 @@
   3. ホストOSの `8080` 番ポートを、コンテナの `80` 番ポートにマッピング（`-p 8080:80`）してバックグラウンドで起動する。
 - **確認方法:**
   - ブラウザで `http://localhost:8080` にアクセスし、「Welcome to nginx!」が表示されることを確認する。
+
+## 解答
+
+```bash
+docker run -d --name my-web-server -p 8080:80 nginx:alpine
+```

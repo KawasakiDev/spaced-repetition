@@ -6,3 +6,30 @@
   3. `docker-compose up -d` 一発で両方のコンテナを起動する。
 - **確認方法:**
   - `docker-compose ps` で両方のコンテナが正常に `Up` 状態になっていることを確認する。
+
+## 解答
+
+```yaml
+# docker-compose.yml
+services:
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: example
+      MYSQL_DATABASE: wordpress
+
+  web:
+    image: wordpress:latest
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_PASSWORD: example
+    depends_on:
+      - db
+```
+
+```bash
+docker-compose up -d
+docker-compose ps
+```

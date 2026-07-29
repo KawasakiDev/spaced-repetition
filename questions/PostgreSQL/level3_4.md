@@ -14,3 +14,35 @@ DDL（CREATE SCHEMA, CREATE TABLE）／DCL（CREATE ROLE, GRANT USAGE, GRANT SEL
 ## 確認observation
 
 - PostgreSQLでは、テーブルへの権限だけでなく、スキーマ自体への`USAGE`権限がないとテーブルにアクセスできない点に注意すること
+
+## 解答
+
+```sql
+CREATE SCHEMA sales;
+
+CREATE TABLE sales.monthly_report (
+    id SERIAL PRIMARY KEY,
+    month VARCHAR(7),
+    total_amount NUMERIC(12, 2)
+);
+
+INSERT INTO sales.monthly_report (month, total_amount) VALUES
+    ('2024-01', 150000),
+    ('2024-02', 180000);
+
+CREATE ROLE analyst_role WITH LOGIN PASSWORD 'password123';
+
+GRANT USAGE ON SCHEMA sales TO analyst_role;
+GRANT SELECT ON sales.monthly_report TO analyst_role;
+```
+
+```bash
+psql -U analyst_role -d practice_db
+```
+
+```sql
+SELECT * FROM sales.monthly_report;
+
+-- publicスキーマにはアクセスできないことを確認
+SELECT * FROM customers;
+```

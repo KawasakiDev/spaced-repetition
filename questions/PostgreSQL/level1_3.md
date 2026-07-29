@@ -20,3 +20,20 @@ DDL（CREATE TABLE, CHECK制約, FOREIGN KEY）／DML（INSERT）
 ## 確認observation
 
 - エラーメッセージにどの制約に違反したかが表示されることを確認すること
+
+## 解答
+
+```sql
+CREATE TABLE orders (
+    id SERIAL PRIMARY KEY,
+    customer_id INTEGER REFERENCES customers(id),
+    status VARCHAR(20) CHECK (status IN ('pending', 'shipped', 'cancelled')),
+    amount NUMERIC(10, 2) CHECK (amount >= 0)
+);
+
+INSERT INTO orders (customer_id, status, amount) VALUES (1, 'pending', 3000);
+
+-- 制約違反(エラーになることを確認)
+INSERT INTO orders (customer_id, status, amount) VALUES (1, 'delivered', 3000);
+INSERT INTO orders (customer_id, status, amount) VALUES (1, 'pending', -100);
+```

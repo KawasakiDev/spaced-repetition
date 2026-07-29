@@ -24,3 +24,33 @@ DML（SELECT, UPDATE, INSERT）／TCL（BEGIN, COMMIT, ROLLBACK）／制約（CH
 ## 確認observation
 
 - 問題5-1で作成したトリガーが、この処理においても不正な在庫更新を防ぐ「最後の防衛線」として機能していることを意識すること
+
+## 解答
+
+```sql
+-- パターンA: 在庫が十分な場合
+BEGIN;
+
+SELECT quantity FROM stock WHERE product_id = 1 FOR UPDATE;
+
+UPDATE stock SET quantity = quantity - 3 WHERE product_id = 1;
+
+INSERT INTO orders (customer_id, status, amount) VALUES (1, 'pending', 3000);
+
+COMMIT;
+```
+
+```sql
+-- パターンB: 在庫が不足している場合
+BEGIN;
+
+SELECT quantity FROM stock WHERE product_id = 1 FOR UPDATE;
+
+-- 在庫を上回る数量を指定するとトリガーでエラーになる
+UPDATE stock SET quantity = quantity - 999999 WHERE product_id = 1;
+
+ROLLBACK;
+
+SELECT * FROM stock WHERE product_id = 1;
+SELECT * FROM orders WHERE customer_id = 1 ORDER BY id DESC LIMIT 1;
+```

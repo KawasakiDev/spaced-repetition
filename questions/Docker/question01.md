@@ -6,3 +6,12 @@
   3. 停止中のコンテナ一覧を確認し、作成されたコンテナを全て削除する。
 - **確認方法:**
   - `docker ps -a` でコンテナ一覧を取得し、不要なコンテナが残っていないことを確認する。
+
+## 解答
+
+```bash
+docker run hello-world
+docker run ubuntu echo "Hello Docker"
+docker ps -a
+docker rm <container_id1> <container_id2>
+```

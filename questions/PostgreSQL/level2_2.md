@@ -16,3 +16,25 @@ TCL（BEGIN, COMMIT, ROLLBACK）／DML（UPDATE, SELECT）
 ## 確認observation
 
 - 「本番実行前にトランザクション内で確認してからCOMMITする」という進め方は、実務でも事故防止のためによく使われる手順である
+
+## 解答
+
+```sql
+SELECT id, price FROM products;
+
+BEGIN;
+
+UPDATE products SET price = price * 0.9;
+
+SELECT id, price FROM products;
+
+ROLLBACK;
+
+SELECT id, price FROM products;
+
+BEGIN;
+
+UPDATE products SET price = price * 0.9;
+
+COMMIT;
+```
